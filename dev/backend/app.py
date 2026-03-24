@@ -51,3 +51,12 @@ def update_aluno(id):
     db.session.commit()
     return jsonify(aluno.to_dict())
 
+@app.route('/alunos/<int:id>', methods=['DELETE'])
+def delete_aluno(id):
+    aluno = Aluno.query.get_or_404(id)
+    db.session.delete(aluno)
+    db.session.commit()
+    return '', 204
+
+if __name__ == '__main__':
+    app.run(debug=True, host= '0.0.0.0')
