@@ -1,0 +1,41 @@
+services:
+  db-prod:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: prod_user
+      POSTGRES_PASSWORD: prod_super_secret
+      POSTGRES_DB: prod_alunos
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    restart: always
+
+  backend-prod:
+    build: 
+      context: ../dev/backend
+    command: ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"] # Servidor WSGI de produção
+    ports:
+      - "8080:5000"
+    environment:
+      - FLASK_ENV=production
+      - POSTGRES_SERVER=db-prod
+      - POSTGRES_USER=prod_user
+      - POSTGRES_PASSWORD=prod_super_secret
+      - POSTGRES_DB=prod_alunos
+    depends_on:
+      - db-prod
+    restart: always
+
+  frontend-prod:
+    build: 
+      context: ../dev/frontend
+    # Em um cenário real de prod de frontend React, você compilaria (npm run build) 
+    # e serviria os arquivos estáticos com um NGINX. 
+    # Aqui mantivemos o servidor vite ativo apenas para fins da disciplina de DevOps.
+    ports:
+      - "80:5173" 
+    environment:
+      - VITE_API_BASE=http://localhost:8080 # Aponta para a API na porta de produção
+    restart: always
+
+volumes:
+  pgdata_prod:
