@@ -40,3 +40,14 @@ def create_aluno():
     db.session.add(novo_aluno)
     db.session.commit()
     return jsonify(novo_aluno.to_dict()), 201
+
+@app.route('/alunos/<int:id>', methods=['PUT'])
+def update_aluno(id):
+    aluno = Aluno.query.get_or_404(id)
+    data = request.json
+    aluno.nome = data.get('nome', aluno.nome)
+    aluno.matricula = data.get('matricula', aluno.matricula)
+    aluno.curso = data.get('curso', aluno.curso)
+    db.session.commit()
+    return jsonify(aluno.to_dict())
+
